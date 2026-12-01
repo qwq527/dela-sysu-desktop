@@ -35,3 +35,8 @@ Windows 安装名为 Dela-SYSU-v3，数据位于 `%APPDATA%\Dela-SYSU-v3`，默�
 ## 本仓库
 
 Dela 中大版桌面端（Electron）。构建：`pnpm install` 后 `pnpm build`；打包：`pnpm package:dist`。GPL-3.0-or-later。
+
+## 官网
+
+https://delasysu.netlify.app
+
