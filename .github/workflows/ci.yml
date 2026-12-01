@@ -1,0 +1,165 @@
+name: CI
+
+# 入口不能用顶层路径过滤：文档 PR 不触发 CI 的话，必需检查 `CI required` 会一直 Pending。
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      workflows: ${{ steps.filter.outputs.workflows }}
+      app: ${{ steps.filter.outputs.app == 'true' || steps.filter.outputs.common == 'true' || steps.filter.outputs.windows == 'true' || steps.filter.outputs.helper == 'true' }}
+      helper: ${{ steps.filter.outputs.helper == 'true' || steps.filter.outputs.common == 'true' }}
+      windows: ${{ steps.filter.outputs.common == 'true' || steps.filter.outputs.runtime == 'true' || steps.filter.outputs.helper == 'true' || steps.filter.outputs.windows == 'true' }}
+      macos: ${{ steps.filter.outputs.archives == 'true' || steps.filter.outputs.common == 'true' || steps.filter.outputs.runtime == 'true' || steps.filter.outputs.helper == 'true' || steps.filter.outputs.macos == 'true' }}
+      archives: ${{ steps.filter.outputs.common == 'true' || steps.filter.outputs.archives == 'true' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # 新增运行时入口或资源目录时同步更新下面的 filters：路径分流可能遗漏隐含的平台依赖。
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
+        id: filter
+        with:
+          base: ${{ github.event_name == 'push' && github.ref || '' }}
+          filters: |
+            workflows:
+              - '.github/workflows/**'
+            app:
+              - 'src/**'
+              - 'scripts/**'
+              - 'vendor/bin/**'
+              - '.github/workflows/quality.yml'
+              - '.github/workflows/test.yml'
+              - '.oxlintrc*'
+              - 'oxlint.config.*'
+              - 'vitest*.config.*'
+              - 'tsconfig*.json'
+            common:
+              - '.github/workflows/ci.yml'
+              - '.github/workflows/desktop-windows.yml'
+              - '.github/workflows/desktop-macos.yml'
+              - '.github/workflows/release.yml'
+              - 'package.json'
+              - '.node-version'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.npmrc'
+              - 'electron-builder.*'
+              - 'vite.*.config.*'
+              - 'build/**'
+              - 'assets/**'
+            helper:
+              - '.github/workflows/helper.yml'
+              - 'helper/**'
+              - 'scripts/build-helper.ts'
+              - 'vendor/dela-helper/**'
+            runtime:
+              - 'helper/**'
+              - 'vendor/dela-helper/**'
+              - 'scripts/**'
+              - 'src/app/main/**'
+              - 'src/core/remote/**'
+              - 'src/modules/terminal/**'
+              - 'src/modules/remotes/**'
+              - 'src/modules/preview/**'
+              - 'src/modules/update/**'
+              - 'src/app/preload/**'
+              - 'vendor/bin/*'
+            windows:
+              - 'vendor/openssh/**'
+            macos:
+              - 'vendor/bin/darwin-*/**'
+            archives:
+              - 'scripts/verify-macos-package.ts'
+
+  quality:
+    needs: changes
+    uses: ./.github/workflows/quality.yml
+    with:
+      workflows: ${{ needs.changes.outputs.workflows == 'true' }}
+      app: ${{ needs.changes.outputs.app == 'true' }}
+
+  test:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    uses: ./.github/workflows/test.yml
+
+  helper:
+    needs: changes
+    if: needs.changes.outputs.helper == 'true'
+    uses: ./.github/workflows/helper.yml
+    with:
+      ref: ${{ github.sha }}
+
+  # helper 被选中时 windows 与 macos 任务必须等它成功并取当次产物，
+  # 不能因为 helper 合理跳过就跳过平台任务。
+  windows:
+    needs: [changes, test, helper]
+    if: >-
+      ${{ !cancelled() && needs.changes.result == 'success' && needs.test.result == 'success' &&
+          needs.changes.outputs.windows == 'true' &&
+          (needs.helper.result == 'success' ||
+           (needs.changes.outputs.helper == 'false' && needs.helper.result == 'skipped')) }}
+    uses: ./.github/workflows/desktop-windows.yml
+    with:
+      helper: ${{ needs.changes.outputs.helper == 'true' }}
+      archives: ${{ needs.changes.outputs.archives == 'true' }}
+
+  macos:
+    needs: [changes, helper]
+    if: >-
+      ${{ !cancelled() && needs.changes.result == 'success' &&
+          needs.changes.outputs.macos == 'true' &&
+          (needs.helper.result == 'success' ||
+           (needs.changes.outputs.helper == 'false' && needs.helper.result == 'skipped')) }}
+    uses: ./.github/workflows/desktop-macos.yml
+    with:
+      helper: ${{ needs.changes.outputs.helper == 'true' }}
+      archives: ${{ needs.changes.outputs.archives == 'true' }}
+
+  # 始终汇总：被选中的必须成功，未选中的必须 skipped。
+  required:
+    name: CI required
+    if: always()
+    needs: [changes, quality, test, helper, windows, macos]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify required results
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          node --input-type=module <<'NODE'
+          const needs = JSON.parse(process.env.NEEDS);
+          for (const name of ['changes', 'quality']) {
+            if (needs[name].result !== 'success') {
+              throw new Error(name + ': ' + needs[name].result);
+            }
+          }
+          for (const name of ['test', 'helper', 'windows', 'macos']) {
+            const selected = needs.changes.outputs[name === 'test' ? 'app' : name];
+            if (!['true', 'false'].includes(selected)) throw new Error('Missing selection: ' + name);
+            const expected = selected === 'true' ? 'success' : 'skipped';
+            if (needs[name].result !== expected) {
+              throw new Error(name + ': expected ' + expected + ', got ' + needs[name].result);
+            }
+          }
+          NODE

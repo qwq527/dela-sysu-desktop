@@ -1,0 +1,2 @@
+[20380:1130/114320.285:ERROR:chrome\browser\process_singleton_win.cc:318] Lock file can not be created: 拒绝访问。 (0x5)
+[20380:1130/114320.482:ERROR:components\viz\host\persistent_cache_sandboxed_file_factory.cc:153] Failed to open persistent cache files in directory "C:\Users\黄宇勤\AppData\Roaming\Dela-SYSU-v3\GPUPersistentCache\DawnGraphiteCache\OLA6PQ2WA5USBIW4JQAN2S35SMTVRTMV", error: 1: 拒绝访问。 (0x5)
