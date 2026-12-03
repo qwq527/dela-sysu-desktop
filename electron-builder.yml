@@ -35,6 +35,13 @@ asarUnpack:
   # 引导开场的可选视频；文件不存在时该行无副作用
   - out/renderer/assets/*.mp4
 extraResources:
+  # 手机网关：随桌面端分发，安装后「手机连接」页无需外部仓库即可启动
+  - from: ../gateway/dist
+    to: gateway/dist
+  - from: ../gateway/node_modules
+    to: gateway/node_modules
+  - from: ../gateway/package.json
+    to: gateway/package.json
   # 远端 helper 的静态二进制：Dela 上传到远端后经 ssh -L 隧道访问（主进程按 resources/dela-helper 探测）
   - from: vendor/dela-helper
     to: dela-helper

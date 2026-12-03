@@ -1,0 +1,44 @@
+name: macos-release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dmg:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.3.4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build renderer and main
+        run: pnpm build:bundle
+
+      - name: Prepare extra resources
+        run: mkdir -p .build/remote-rg
+
+      - name: Package unsigned dmg
+        run: pnpm exec electron-builder --mac dmg --publish never -c.electronDist=node_modules/electron/dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dela-macos-dmg
+          path: dist/*.dmg
+          if-no-files-found: error
+          retention-days: 7

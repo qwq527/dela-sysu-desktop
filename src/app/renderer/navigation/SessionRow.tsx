@@ -2,7 +2,7 @@
 import { Button } from '../../../ui/button';
 import { useDismissOnOutsidePointer } from '../../../ui/hooks/use-dismiss-on-outside-pointer';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '../../../ui/hover-card';
-import { Archive, Cloud, Folder, Pin, PinOff } from 'lucide-react';
+import { Archive, Cloud, Folder, LoaderCircle, Pin, PinOff } from 'lucide-react';
 import type { RunStatus } from '../../../core/protocol/agent';
 import { cn } from '../../../ui/lib/cn';
 import { useSessionRunStatus, updateSession, agentClient, refreshSessionLists } from '../../../modules/chat/view';
@@ -26,7 +26,7 @@ const badgeVisual: Record<RunStatus, { className: string; label: string }> = {
   completed: { className: 'bg-success', label: '已完成' },
   failed: { className: 'bg-danger', label: '运行失败' },
   stopped: { className: 'bg-ink-3', label: '已停止' },
-  interrupted: { className: 'bg-ink-3', label: '已中断' },
+  interrupted: { className: 'bg-danger', label: '异常中断' },
 };
 export function SessionRow({
   session,
@@ -87,12 +87,19 @@ export function SessionRow({
             }}
             type="button"
           >
-            {visual && (
-              <span
-                role="img"
-                aria-label={visual.label}
-                className={cn('size-1.5 shrink-0 rounded-full', visual.className)}
+            {badge === 'pending' || badge === 'running' ? (
+              <LoaderCircle
+                aria-label={visual?.label ?? '运行中'}
+                className="size-3.5 shrink-0 animate-spin text-ink-3"
               />
+            ) : (
+              visual && (
+                <span
+                  role="img"
+                  aria-label={visual.label}
+                  className={cn('size-1.5 shrink-0 rounded-full', visual.className)}
+                />
+              )
             )}
             <span className={cn('sidebar-title min-w-0 flex-1 text-sm', active && 'font-medium')}>
               {title}
@@ -193,4 +200,6 @@ export function SessionRow({
       </Dialog>    </div>
   );
 }
+
+
 

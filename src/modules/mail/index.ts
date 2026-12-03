@@ -13,6 +13,7 @@ import {
   downloadAttachment,
   pickComposeAttachments,
   setComposeActive,
+  stageComposeAttachments,
 } from './main/actions';
 import { mailDomain } from './main/agent';
 import {
@@ -81,6 +82,7 @@ export const mailModule = defineModule({
     setTrashRetention: setMailTrashRetention,
     downloadAttachment,
     pickComposeFiles: pickComposeAttachments,
+    addComposeFiles: ({ paths, kind }) => stageComposeAttachments(paths, kind),
     addComposeImage,
     releaseComposeFiles,
     send: sendMessage,

@@ -182,6 +182,13 @@ export const mailContract = defineContract(
       input: z.enum(['attachment', 'inline']),
       output: z.custom<MailComposeFile[]>(),
     },
+    addComposeFiles: {
+      input: z.object({
+        paths: z.array(z.string()).max(50),
+        kind: z.enum(['attachment', 'inline']),
+      }),
+      output: z.custom<MailComposeFile[]>(),
+    },
     addComposeImage: { input: z.string(), output: z.custom<MailComposeFile>() },
     releaseComposeFiles: { input: z.array(z.string().uuid()).max(50), output: z.void() },
     send: { input: z.custom<MailSendInput>(), output: result },

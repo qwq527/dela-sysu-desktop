@@ -11,6 +11,7 @@ import type {
   ViewDefinition,
 } from './module';
 import { mailView } from '../modules/mail/view';
+import { mobileView } from '../modules/mobile/view';
 import { notepadsView } from '../modules/notepads/view';
 import { notificationsView } from '../modules/notifications/view';
 import { readerView } from '../modules/reader/view';
@@ -34,6 +35,7 @@ const moduleViews = [
   sysuCommunityView,
   sysuCoursesView,
   sysuAccountView,
+  mobileView,
 ];
 
 export const views: ViewDefinition[] = [

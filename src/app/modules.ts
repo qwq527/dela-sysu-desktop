@@ -1,6 +1,7 @@
-﻿import type { ModuleDefinition } from './module';
+import type { ModuleDefinition } from './module';
 import { chatModule } from '../modules/chat';
 import { mailModule } from '../modules/mail';
+import { mobileModule } from '../modules/mobile';
 import { notepadsModule } from '../modules/notepads';
 import { notificationsModule } from '../modules/notifications';
 import { onboardingModule } from '../modules/onboarding';
@@ -34,6 +35,7 @@ export const modules: ModuleDefinition[] = [
   searchModule,
   todoModule,
   notificationsModule,
+  mobileModule,
   sysuTimetableModule,
   sysuCommunityModule,
   sysuCoursesModule,

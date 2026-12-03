@@ -55,8 +55,12 @@ export async function pickComposeFiles(
         : undefined,
   });
   if (result.canceled) return [];
+  return addComposeFiles(result.filePaths, kind);
+}
+
+export function addComposeFiles(paths: string[], kind: MailComposeFileKind): MailComposeFile[] {
   const picked: MailComposeFile[] = [];
-  for (const path of result.filePaths) {
+  for (const path of paths) {
     if (kind === 'inline' && !imageExtensionSupported(path)) continue;
     const stat = statSync(path);
     if (!stat.isFile()) continue;

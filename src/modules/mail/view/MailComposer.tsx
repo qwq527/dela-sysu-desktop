@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type ClipboardEvent,
+  type DragEvent,
   type FormEvent,
   type KeyboardEvent,
   type Ref,
@@ -215,6 +216,7 @@ export function MailComposer({
   const [subject, setSubject] = useState(draft?.subject ?? '');
   const [bodyHasContent, setBodyHasContent] = useState(Boolean(draft?.text));
   const [files, setFiles] = useState<MailComposeFile[]>(draft?.files ?? []);
+  const [dragging, setDragging] = useState(false);
   const [sending, setSending] = useState(false);
   const [saving, setSaving] = useState(false);
   // 发送/保存期间尝试离开被闸门拒绝时给出可见反馈，避免"点了没反应"。
@@ -436,6 +438,21 @@ export function MailComposer({
     }
   };
 
+  const dropFiles = async (event: DragEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    setDragging(false);
+    const paths = [...event.dataTransfer.files]
+      .map((file) => window.dela?.pathForFile(file) ?? '')
+      .filter(Boolean);
+    if (!paths.length) return;
+    try {
+      const picked = await mailClient.addComposeFiles({ paths, kind: 'attachment' });
+      if (picked.length) setFiles((current) => [...current, ...picked]);
+    } catch (reason) {
+      showToast({ variant: 'error', title: '添加附件失败', description: errorMessage(reason) });
+    }
+  };
+
   const pasteImage = (event: ClipboardEvent<HTMLDivElement>) => {
     const image = [...event.clipboardData.items].find((item) => item.type.startsWith('image/'));
     if (!image) return false;
@@ -642,10 +659,23 @@ export function MailComposer({
 
       <div
         className={cn(
-          'mx-auto mt-3 flex min-h-0 w-full max-w-190 flex-1 flex-col rounded-card border border-line bg-surface px-4 pt-5 @min-[520px]:px-8 max-md:pt-3',
+          'relative mx-auto mt-3 flex min-h-0 w-full max-w-190 flex-1 flex-col rounded-card border border-line bg-surface px-4 pt-5 @min-[520px]:px-8 max-md:pt-3',
           embedded && 'mt-0 max-w-none rounded-none border-0',
+          dragging && 'border-accent',
         )}
+        onDragLeave={() => setDragging(false)}
+        onDragOver={(event) => {
+          if (!event.dataTransfer.types.includes('Files')) return;
+          event.preventDefault();
+          setDragging(true);
+        }}
+        onDrop={(event) => void dropFiles(event)}
       >
+        {dragging && (
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-card bg-surface/85 text-sm text-ink-2">
+            松开以添加为附件
+          </div>
+        )}
         <label className="flex min-h-10 items-center border-b border-line transition-colors focus-within:border-line-strong">
           <span className="w-16 shrink-0 text-xs text-ink-3">收件人</span>
           <input

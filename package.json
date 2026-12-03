@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "dela",
   "version": "1.0.0",
   "private": true,
@@ -56,6 +56,7 @@
     "imapflow": "2.0.0",
     "node-pty": "1.1.0",
     "nodemailer": "10.0.1",
+    "qrcode": "1.5.4",
     "yazl": "3.3.1",
     "zod": "4.5.4"
   },
@@ -80,6 +81,7 @@
     "@tanstack/react-virtual": "3.14.21",
     "@types/better-sqlite3": "9.6.0",
     "@types/node": "24.9.0",
+    "@types/qrcode": "1.5.6",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.7",
     "@types/yauzl": "3.4.0",
@@ -118,4 +120,3 @@
     "zustand": "5.0.15"
   }
 }
-

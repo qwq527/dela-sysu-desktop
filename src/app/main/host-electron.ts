@@ -1,4 +1,4 @@
-﻿import {
+import {
   BrowserWindow,
   Notification,
   app,
@@ -14,6 +14,7 @@ import {
   existsSync,
   readFileSync,
   renameSync,
+  rmSync,
   unlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -121,7 +122,14 @@ const desktop: Desktop = {
     const error = await shell.openPath(path);
     if (error) throw new Error(error);
   },
-  trash: (path) => shell.trashItem(path),
+  async trash(path) {
+    try {
+      await shell.trashItem(path);
+    } catch {
+      // 回收站不可用（低权限、网络盘、OneDrive 占位）时回退为永久删除，避免移除操作卡死。
+      rmSync(path, { recursive: true, force: true });
+    }
+  },
   sendToWindows(channel) {
     for (const window of BrowserWindow.getAllWindows()) window.webContents.send(channel);
   },

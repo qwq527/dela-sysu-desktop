@@ -3,7 +3,7 @@ import { basename } from 'node:path';
 import { hostPorts } from '../../../core/ports';
 import type { MailComposeFileKind, MailResult } from '../contract';
 import { friendlyError, mailAttachment, saveMailAttachment } from './api';
-import { pickComposeFiles } from './send';
+import { addComposeFiles, pickComposeFiles } from './send';
 
 function workspaceWindow() {
   const client = hostPorts().workspaceClient();
@@ -68,4 +68,8 @@ export function pickComposeAttachments(kind: MailComposeFileKind) {
   const owner = workspaceWindow();
   if (!owner) throw new Error('窗口不可用');
   return pickComposeFiles(owner, kind);
+}
+
+export function stageComposeAttachments(paths: string[], kind: MailComposeFileKind) {
+  return addComposeFiles(paths, kind);
 }

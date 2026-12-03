@@ -203,7 +203,7 @@ export function EntryDialogs({
                 : '从 Dela 移除项目并删除其全部聊天记录；目录与文件保留。'
               : workspace.entries.find((entry) => entry.id === request.id)?.kind === 'source'
                 ? '解除此处的资料关联，原始资料保留。'
-                : '将文件或文件夹移至系统回收站。'
+                : '将文件或文件夹移至系统回收站；回收站不可用时永久删除。'
             : request?.action === 'link'
               ? '在项目根目录引用资料，原位置保持不变。'
               : request?.action === 'note'

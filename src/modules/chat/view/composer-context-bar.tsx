@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, ChevronDown, Cloud, Folder, GitBranch, MessageSquare, Search } from 'lucide-react';
 import type { WorkspaceEntry } from '../../workspace/contract';
@@ -135,7 +135,7 @@ export function ComposerContextBar({ context }: { context: ComposerContext }) {
         </PopoverContent>
       </Popover>
 
-      {current && (
+      {current && branches.length > 1 && (
         <Popover onOpenChange={setBranchOpen} open={branchOpen}>
           <PopoverTrigger asChild>
             <button aria-label="切换分支" className={pill} type="button">
@@ -180,3 +180,4 @@ export function ComposerContextBar({ context }: { context: ComposerContext }) {
     </div>
   );
 }
+

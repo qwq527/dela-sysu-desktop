@@ -1,6 +1,6 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { BookOpen, CircleCheckBig, FilePlus, FolderOpen, Plus, Upload } from 'lucide-react';
+import { BookOpen, CircleCheckBig, FilePlus, FolderOpen, Plus, StickyNote, Upload } from 'lucide-react';
 import type { Navigate } from '../../../app/module';
 import { createClient, errorMessage } from '../../../core/protocol/contract';
 import { useWorkspaceStore, workspaceClient } from '../../../modules/workspace/view';
@@ -257,6 +257,7 @@ export function CoursesView({ navigate }: { navigate: Navigate }) {
                 variant="ghost"
                 onClick={() => navigate({ page: 'notepads', projectId: course.projectId })}
               >
+                <StickyNote />
                 新建便签
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setEditor(course)}>
@@ -303,3 +304,5 @@ export function CoursesView({ navigate }: { navigate: Navigate }) {
     </main>
   );
 }
+
+
